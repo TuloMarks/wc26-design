@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC26 — Audio Overviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pitch: #0a1628;
+    --pitch-mid: #0d1f3c;
+    --pitch-card: #101f38;
+    --pitch-raised: #152540;
+    --line: rgba(255,255,255,0.07);
+    --line-bright: rgba(255,255,255,0.15);
+    --gold: #e8c062;
+    --gold-dim: rgba(232,192,98,0.15);
+    --gold-glow: rgba(232,192,98,0.08);
+    --red: #d94040;
+    --green: #1ebd78;
+    --white: #f0ede8;
+    --muted: rgba(240,237,232,0.45);
+    --dimmer: rgba(240,237,232,0.2);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--pitch);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding-bottom: 140px;
+    overflow-x: hidden;
+  }
+
+  /* ── PITCH LINE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 79px,
+        rgba(255,255,255,0.025) 79px,
+        rgba(255,255,255,0.025) 80px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    background: rgba(10,22,40,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+
+  .brand-name span {
+    color: var(--gold);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 100px 40px 80px;
+    max-width: 1300px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 9vw, 120px);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .hero-title .accent { color: var(--gold); }
+
+  .hero-subtitle {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-top: 28px;
+    margin-bottom: 48px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dimmer);
+  }
+
+  .hero-decor {
+    position: absolute;
+    right: -60px;
+    top: 40px;
+    width: 480px;
+    height: 480px;
+    border-radius: 50%;
+    border: 1px solid rgba(232,192,98,0.1);
+    pointer-events: none;
+  }
+
+  .hero-decor::before {
+    content: '';
+    position: absolute;
+    inset: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(232,192,98,0.06);
+  }
+
+  .hero-decor::after {
+    content: '';
+    position: absolute;
+    inset: 80px;
+    border-radius: 50%;
+    border: 1px solid rgba(232,192,98,0.04);
+  }
+
+  /* ── DIVIDER ── */
+  .section-header {
+    max-width: 1300px;
+    margin: 0 auto 32px;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ── GRID ── */
+  .episodes-grid {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+  }
+
+  /* ── EPISODE CARD ── */
+  .ep-card {
+    position: relative;
+    background: var(--pitch-card);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.25s, background 0.25s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ep-card:hover {
+    background: var(--pitch-raised);
+    border-color: var(--line-bright);
+  }
+
+  .ep-card.active {
+    border-color: var(--gold);
+    background: var(--pitch-raised);
+  }
+
+  .ep-card.active .ep-playing-bar {
+    display: flex;
+  }
+
+  .ep-card-top {
+    padding: 28px 28px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .ep-group-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    color: rgba(240,237,232,0.06);
+    letter-spacing: -1px;
+    transition: color 0.25s;
+  }
+
+  .ep-card:hover .ep-group-badge,
+  .ep-card.active .ep-group-badge {
+    color: rgba(232,192,98,0.12);
+  }
+
+  .ep-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--dimmer);
+    letter-spacing: 2px;
+    padding-top: 4px;
+  }
+
+  .ep-card-body {
+    padding: 0 28px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ep-stripe {
+    width: 28px;
+    height: 2px;
+    margin-bottom: 16px;
+    border-radius: 2px;
+  }
+
+  .ep-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  .ep-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .ep-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  .ep-play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line-bright);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .ep-card.active .ep-play-btn {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .ep-play-btn svg {
+    width: 12px;
+    height: 12px;
+    fill: var(--muted);
+    margin-left: 2px;
+  }
+
+  .ep-card.active .ep-play-btn svg {
+    fill: var(--pitch);
+  }
+
+  .ep-tag {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dimmer);
+  }
+
+  .ep-playing-bar {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    margin-left: 2px;
+  }
+
+  .ep-playing-bar span {
+    display: inline-block;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--gold);
+    animation: wave 1.2s ease-in-out infinite;
+  }
+
+  .ep-playing-bar span:nth-child(2) { animation-delay: 0.2s; }
+  .ep-playing-bar span:nth-child(3) { animation-delay: 0.4s; }
+  .ep-playing-bar span:nth-child(4) { animation-delay: 0.1s; }
+
+  @keyframes wave {
+    0%, 100% { height: 6px; opacity: 0.5; }
+    50% { height: 18px; opacity: 1; }
+  }
+
+  /* ── PLAYER ── */
+  #player {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(8,18,34,0.97);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--line-bright);
+    z-index: 200;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .player-progress {
+    width: 100%;
+    height: 3px;
+    background: var(--line);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .player-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #f0c060);
+    width: 0%;
+    position: relative;
+    transition: width 0.1s linear;
+  }
+
+  .player-progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .player-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 16px 40px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .player-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .player-art {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    background: var(--pitch-raised);
+    border: 1px solid var(--line-bright);
+    color: var(--gold);
+  }
+
+  .player-meta { min-width: 0; }
+
+  .player-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-show {
+    font-size: 11px;
+    color: var(--dimmer);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .ctrl-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .ctrl-btn:hover { color: var(--white); transform: scale(1.1); }
+
+  .ctrl-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+  .ctrl-play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s, opacity 0.15s;
+    flex-shrink: 0;
+  }
+
+  .ctrl-play:hover { transform: scale(1.07); }
+  .ctrl-play:active { transform: scale(0.96); }
+
+  .ctrl-play svg { width: 18px; height: 18px; fill: var(--pitch); }
+
+  .player-time {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .player-time .sep { color: var(--dimmer); }
+
+  /* ── ANIMATIONS ── */
+  .ep-card {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.4s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  audio { display: none; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .hero { padding: 60px 20px 60px; }
+    .hero-title { font-size: 56px; }
+    .hero-decor { display: none; }
+    .episodes-grid { padding: 0 20px; gap: 2px; }
+    .section-header { padding: 0 20px; }
+    .player-inner { padding: 14px 20px; grid-template-columns: 1fr auto; }
+    .player-time { display: none; }
+    .hero-stats { gap: 24px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="brand-mark">WC</div>
+    <div class="brand-name"><span>2026</span> Audio Overviews</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#">Group Stage</a></li>
+    <li><a href="#">Knockouts</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="hero-decor"></div>
+  <div class="hero-eyebrow">FIFA World Cup 2026</div>
+  <h1 class="hero-title">
+    Tactical<br><span class="accent">Intelligence</span>
+  </h1>
+  <p class="hero-subtitle">AI-generated deep-dive analysis of every group. Narratives, matchups, and tactical dissections — in audio.</p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">12</span>
+      <span class="stat-label">Episodes</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">48</span>
+      <span class="stat-label">Nations</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Host Nations</span>
+    </div>
+  </div>
+</header>
+
+<div class="section-header">
+  <span class="section-label">Group Stage Episodes</span>
+  <div class="section-line"></div>
+  <span class="section-label">12 Ep</span>
+</div>
+
+<div class="episodes-grid" id="grid"></div>
+
+<div id="player">
+  <div class="player-progress" id="progress-wrap">
+    <div class="player-progress-fill" id="progress-fill"></div>
+  </div>
+  <div class="player-inner">
+    <div class="player-info">
+      <div class="player-art" id="player-art">&#9654;</div>
+      <div class="player-meta">
+        <div class="player-title" id="player-title">Select an episode</div>
+        <div class="player-show">WC26 Audio Overviews</div>
+      </div>
+    </div>
+
+    <div class="player-controls">
+      <button class="ctrl-btn" id="btn-prev" title="Previous">
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button class="ctrl-play" id="btn-play">
+        <svg viewBox="0 0 24 24" id="play-icon"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="ctrl-btn" id="btn-next" title="Next">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm2-8.14 5.02 2.14L8 14.14V9.86zM16 6h2v12h-2z"/></svg>
+      </button>
+    </div>
+
+    <div class="player-time">
+      <span id="time-cur">0:00</span>
+      <span class="sep">/</span>
+      <span id="time-tot">0:00</span>
+    </div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+ const episodes = [
+            { id: 'A', title: 'The 2026 FIFA World Cup', desc: 'Overview of the opening group and tournament tone.', file: 'Group A Tactics and Mexico City Travel.mp3', gradient: 'from-blue-600 to-blue-800' },
+            { id: 'B', title: 'The North & The Alps', desc: 'A clash of geographical giants and disciplined football.', file: 'Swiss Tactics vs Seattle Stadium Noise.mp3', gradient: 'from-red-500 to-red-700' },
+            { id: 'C', title: 'Giants & Grinders', desc: 'Breaking down the physicality and endurance required in Group C.', file: 'Stadium architecture and the Group C gauntlet.mp3', gradient: 'from-green-500 to-emerald-700' },
+            { id: 'D', title: 'Team USA’s Path', desc: 'Analyzing the host nation\'s route and tactical setup.', file: 'Team USA Group D Tactics and Travel.mp3', gradient: 'from-indigo-600 to-indigo-900' },
+            { id: 'E', title: 'The Rebuilding Power', desc: 'Looking at historic nations attempting to reclaim former glory.', file: 'Group E soccer tactics and host cities.mp3', gradient: 'from-orange-500 to-amber-700' },
+            { id: 'F', title: 'Tactical Chess', desc: 'The most strategically complex group in the tournament.', file: 'Group F Tactics from Texas to Monterrey.mp3', gradient: 'from-purple-600 to-purple-900' },
+            { id: 'G', title: 'The European Dark Horse', desc: 'Identifying the team primed for a deep, unexpected run.', file: 'Group G Tactics and West Coast Travel.mp3', gradient: 'from-teal-500 to-teal-800' },
+            { id: 'H', title: 'The Technical Benchmarks', desc: 'A showcase of possession-based, highly technical football.', file: 'How thin air ruins perfect passing.mp3', gradient: 'from-yellow-500 to-orange-600' },
+            { id: 'I', title: 'The Haaland vs. Mbappé Show', desc: 'The ultimate clash of modern football\'s generational talents.', file: 'Haaland versus Mbappé in the Acela Corridor.mp3', gradient: 'from-pink-500 to-rose-700' },
+            { id: 'J', title: 'The Defending Champions', desc: 'How the title holders plan to break the winner\'s curse.', file: 'How heat and travel decide Group J.mp3', gradient: 'from-cyan-500 to-blue-600' },
+            { id: 'K', title: 'Ronaldo’s Last Dance', desc: 'The final global stage for a footballing legend.', file: 'Tactics and Stadiums of Group K.mp3', gradient: 'from-red-600 to-rose-900' },
+            { id: 'L', title: 'The Tuchel Era', desc: 'Masterclass tactics under new, intense management.', file: 'Tuchels England Tactics and North American Travel.mp3', gradient: 'from-gray-600 to-slate-800' }
+        ];
+
+const grid = document.getElementById('grid');
+const audio = document.getElementById('audio');
+let current = -1;
+let playing = false;
+
+function fmt(s) {
+  if (isNaN(s)) return '0:00';
+  return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+}
+
+// Build cards
+episodes.forEach((ep, i) => {
+  const card = document.createElement('div');
+  card.className = 'ep-card';
+  card.style.animationDelay = `${i * 45}ms`;
+  card.dataset.index = i;
+  card.innerHTML = `
+    <div class="ep-card-top">
+      <div class="ep-group-badge">G${ep.id}</div>
+      <div class="ep-num">EP ${String(i+1).padStart(2,'0')}</div>
+    </div>
+    <div class="ep-card-body">
+      <div class="ep-stripe" style="background:${ep.stripe}"></div>
+      <div class="ep-title">${ep.title}</div>
+      <div class="ep-desc">${ep.desc}</div>
+      <div class="ep-footer">
+        <div class="ep-play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="ep-playing-bar" id="bar-${i}">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="ep-tag">Group ${ep.id}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  card.addEventListener('click', () => loadEp(i));
+  grid.appendChild(card);
+});
+
+function loadEp(idx) {
+  const ep = episodes[idx];
+
+  // Deactivate previous card
+  if (current >= 0) {
+    document.querySelectorAll('.ep-card')[current].classList.remove('active');
+  }
+
+  current = idx;
+  document.querySelectorAll('.ep-card')[current].classList.add('active');
+  document.getElementById('player-title').textContent = `Group ${ep.id}: ${ep.title}`;
+  document.getElementById('player-art').textContent = `G${ep.id}`;
+
+  audio.src = ep.file;
+  audio.load();
+  audio.onloadedmetadata = () => {
+    document.getElementById('time-tot').textContent = fmt(audio.duration);
+  };
+  startPlay();
+}
+
+function startPlay() {
+  audio.play().catch(() => {});
+  playing = true;
+  setPlayIcon(true);
+}
+
+function setPlayIcon(isPlaying) {
+  const icon = document.getElementById('play-icon');
+  icon.innerHTML = isPlaying
+    ? '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+}
+
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (current < 0) return;
+  if (playing) { audio.pause(); playing = false; setPlayIcon(false); }
+  else { audio.play(); playing = true; setPlayIcon(true); }
+});
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (current < episodes.length - 1) loadEp(current + 1);
+});
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (current > 0) loadEp(current - 1);
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('time-cur').textContent = fmt(audio.currentTime);
+});
+
+audio.addEventListener('ended', () => {
+  if (current < episodes.length - 1) loadEp(current + 1);
+  else { playing = false; setPlayIcon(false); }
+});
+
+document.getElementById('progress-wrap').addEventListener('click', e => {
+  if (!audio.src || !audio.duration) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+});
+</script>
+</body>
+</html>

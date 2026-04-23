@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 World Cup Audio Overviews</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#0f172a', // slate-900
+                        brandCard: '#1e293b', // slate-800
+                        brandAccent: '#ef4444', // red-500 (USA/Canada vibe)
+                        brandGreen: '#10b981', // emerald-500 (Mexico vibe)
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* Hide default audio element to use custom UI */
+        audio { display: none; }
+    </style>
+</head>
+<body class="bg-brandDark text-slate-200 font-sans antialiased pb-32">
+
+    <nav class="sticky top-0 z-40 bg-brandDark/80 backdrop-blur-md border-b border-slate-800 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-brandAccent to-brandGreen rounded-full flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-microphone text-white"></i>
+                </div>
+                <h1 class="text-xl font-bold text-white tracking-wide">WC26 <span class="font-light text-slate-400">Audio Overviews</span></h1>
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#" class="hover:text-white transition">All Groups</a>
+                <a href="index3.html" class="hover:text-white transition">Design2</a>
+                <a href="wc26-redesign.html" class="hover:text-white transition">wc26-redesign</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        <div class="mb-10">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Deep Dive Tactical Analysis</h2>
+            <p class="text-slate-400 max-w-2xl text-lg">Listen to AI-generated discussions exploring the narratives, tactical chess matches, and star players defining the groups of the 2026 tournament.</p>
+        </div>
+
+        <div id="episodes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            </div>
+    </main>
+
+    <div class="fixed bottom-0 left-0 w-full bg-brandDark/95 backdrop-blur-xl border-t border-slate-700 shadow-2xl z-50 transform translate-y-0 transition-transform duration-300" id="player-container">
+        <div class="w-full h-1 bg-slate-800 cursor-pointer" id="progress-container">
+            <div class="h-full bg-gradient-to-r from-brandAccent to-brandGreen w-0 transition-all duration-100 relative" id="progress-bar">
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow blur-[1px]"></div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4 w-1/3">
+                <div class="w-12 h-12 bg-slate-800 rounded-lg flex items-center justify-center shadow-inner hidden md:flex" id="player-artwork">
+                    <i class="fa-solid fa-headphones text-slate-500"></i>
+                </div>
+                <div class="truncate">
+                    <h4 class="text-white font-semibold text-sm truncate" id="player-title">Select an episode</h4>
+                    <p class="text-slate-400 text-xs truncate" id="player-subtitle">WC26 Audio Overviews</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-6 justify-center w-1/3">
+                <button class="text-slate-400 hover:text-white transition" id="btn-backward"><i class="fa-solid fa-backward-step"></i></button>
+                <button class="w-12 h-12 rounded-full bg-white text-brandDark hover:scale-105 transition flex items-center justify-center shadow-lg" id="btn-play-pause">
+                    <i class="fa-solid fa-play ml-1" id="play-icon"></i>
+                </button>
+                <button class="text-slate-400 hover:text-white transition" id="btn-forward"><i class="fa-solid fa-forward-step"></i></button>
+            </div>
+
+            <div class="flex items-center justify-end w-1/3 space-x-4 text-xs text-slate-400 font-mono">
+                <span id="time-current">0:00</span>
+                <span>/</span>
+                <span id="time-total">0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio-element"></audio>
+
+    <script>
+        // Data Structure corresponding to your uploaded documents
+        const episodes = [
+            { id: 'A', title: 'The 2026 FIFA World Cup', desc: 'Overview of the opening group and tournament tone.', file: 'Group A Tactics and Mexico City Travel.mp3', gradient: 'from-blue-600 to-blue-800' },
+            { id: 'B', title: 'The North & The Alps', desc: 'A clash of geographical giants and disciplined football.', file: 'Swiss Tactics vs Seattle Stadium Noise.mp3', gradient: 'from-red-500 to-red-700' },
+            { id: 'C', title: 'Giants & Grinders', desc: 'Breaking down the physicality and endurance required in Group C.', file: 'Stadium architecture and the Group C gauntlet.mp3', gradient: 'from-green-500 to-emerald-700' },
+            { id: 'D', title: 'Team USA’s Path', desc: 'Analyzing the host nation\'s route and tactical setup.', file: 'Team USA Group D Tactics and Travel.mp3', gradient: 'from-indigo-600 to-indigo-900' },
+            { id: 'E', title: 'The Rebuilding Power', desc: 'Looking at historic nations attempting to reclaim former glory.', file: 'Group E soccer tactics and host cities.mp3', gradient: 'from-orange-500 to-amber-700' },
+            { id: 'F', title: 'Tactical Chess', desc: 'The most strategically complex group in the tournament.', file: 'Group F Tactics from Texas to Monterrey.mp3', gradient: 'from-purple-600 to-purple-900' },
+            { id: 'G', title: 'The European Dark Horse', desc: 'Identifying the team primed for a deep, unexpected run.', file: 'Group G Tactics and West Coast Travel.mp3', gradient: 'from-teal-500 to-teal-800' },
+            { id: 'H', title: 'The Technical Benchmarks', desc: 'A showcase of possession-based, highly technical football.', file: 'How thin air ruins perfect passing.mp3', gradient: 'from-yellow-500 to-orange-600' },
+            { id: 'I', title: 'The Haaland vs. Mbappé Show', desc: 'The ultimate clash of modern football\'s generational talents.', file: 'Haaland versus Mbappé in the Acela Corridor.mp3', gradient: 'from-pink-500 to-rose-700' },
+            { id: 'J', title: 'The Defending Champions', desc: 'How the title holders plan to break the winner\'s curse.', file: 'How heat and travel decide Group J.mp3', gradient: 'from-cyan-500 to-blue-600' },
+            { id: 'K', title: 'Ronaldo’s Last Dance', desc: 'The final global stage for a footballing legend.', file: 'Tactics and Stadiums of Group K.mp3', gradient: 'from-red-600 to-rose-900' },
+            { id: 'L', title: 'The Tuchel Era', desc: 'Masterclass tactics under new, intense management.', file: 'Tuchels England Tactics and North American Travel.mp3', gradient: 'from-gray-600 to-slate-800' }
+        ];
+
+        // Elements
+        const grid = document.getElementById('episodes-grid');
+        const audio = document.getElementById('audio-element');
+        const playPauseBtn = document.getElementById('btn-play-pause');
+        const playIcon = document.getElementById('play-icon');
+        const playerTitle = document.getElementById('player-title');
+        const playerArtwork = document.getElementById('player-artwork');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const timeCurrent = document.getElementById('time-current');
+        const timeTotal = document.getElementById('time-total');
+
+        let currentEpisodeIndex = -1;
+
+        // 1. Render the Grid
+        episodes.forEach((ep, index) => {
+            const card = document.createElement('div');
+            card.className = "bg-brandCard rounded-xl overflow-hidden shadow-lg border border-slate-700/50 hover:-translate-y-1 hover:border-slate-500 transition-all duration-300 group cursor-pointer flex flex-col";
+            card.innerHTML = `
+                <div class="h-32 bg-gradient-to-br ${ep.gradient} relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-black/20"></div>
+                    <h3 class="relative text-5xl font-black text-white/90 drop-shadow-md">Group ${ep.id}</h3>
+                    <div class="absolute bottom-3 right-3 w-10 h-10 bg-brandDark/50 backdrop-blur rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity play-overlay-btn shadow-lg border border-white/10">
+                        <i class="fa-solid fa-play text-white ml-1 text-sm"></i>
+                    </div>
+                </div>
+                <div class="p-5 flex-1 flex flex-col">
+                    <h4 class="text-lg font-bold text-white mb-2 line-clamp-1">${ep.title}</h4>
+                    <p class="text-sm text-slate-400 line-clamp-2 mb-4 flex-1">${ep.desc}</p>
+                    <div class="flex items-center justify-between mt-auto">
+                        <span class="text-xs font-semibold text-brandAccent bg-brandAccent/10 px-2 py-1 rounded">Episode ${index + 1}</span>
+                        <span class="text-xs text-slate-500"><i class="fa-regular fa-clock mr-1"></i> Audio</span>
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => loadAndPlay(index));
+            grid.appendChild(card);
+        });
+
+        // 2. Player Logic
+        function loadAndPlay(index) {
+            currentEpisodeIndex = index;
+            const ep = episodes[index];
+            
+            // Update UI
+            playerTitle.textContent = `Group ${ep.id}: ${ep.title}`;
+            playerArtwork.className = `w-12 h-12 rounded-lg flex items-center justify-center shadow-inner hidden md:flex bg-gradient-to-br ${ep.gradient}`;
+            playerArtwork.innerHTML = `<span class="text-white font-bold">G${ep.id}</span>`;
+            
+            // Load audio
+            audio.src = ep.file;
+            audio.load();
+            
+            // Wait for metadata to load to display time, then play
+            audio.onloadedmetadata = () => {
+                timeTotal.textContent = formatTime(audio.duration);
+            };
+            togglePlay();
+        }
+
+        function togglePlay() {
+            if (audio.src === "") return; // Don't play if nothing is loaded
+
+            if (audio.paused) {
+                audio.play().catch(e => console.warn("Audio file not found locally. Ensure files exist in /audio/ folder.", e));
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                playIcon.classList.remove('ml-1'); // center pause icon
+            } else {
+                audio.pause();
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+                playIcon.classList.add('ml-1'); // offset play icon slightly
+            }
+        }
+
+        // Event Listeners
+        playPauseBtn.addEventListener('click', togglePlay);
+
+        // Update Progress bar
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = `${percent}%`;
+                timeCurrent.textContent = formatTime(audio.currentTime);
+            }
+        });
+
+        // Click to seek
+        progressContainer.addEventListener('click', (e) => {
+            if (audio.src === "") return;
+            const rect = progressContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            const percent = clickX / width;
+            audio.currentTime = percent * audio.duration;
+        });
+
+        // Next/Prev Buttons
+        document.getElementById('btn-forward').addEventListener('click', () => {
+            if (currentEpisodeIndex < episodes.length - 1) loadAndPlay(currentEpisodeIndex + 1);
+        });
+        
+        document.getElementById('btn-backward').addEventListener('click', () => {
+            if (currentEpisodeIndex > 0) loadAndPlay(currentEpisodeIndex - 1);
+        });
+
+        // Auto play next
+        audio.addEventListener('ended', () => {
+            if (currentEpisodeIndex < episodes.length - 1) {
+                loadAndPlay(currentEpisodeIndex + 1);
+            } else {
+                togglePlay(); // Reset icon to play if it was the last track
+            }
+        });
+
+        // Helper: Format seconds to M:SS
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
